@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Ashborn | System Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <iframe id="bg3d" class="bg3d" src="wwww.html"></iframe>
+
+    <nav class="layer" style="padding: 20px; background: var(--glass-bg); backdrop-filter: blur(16px); border-bottom: 1px solid var(--glass-border);">
+        <div style="max-width: 1200px; margin: auto; display: flex; justify-content: space-between; align-items: center;">
+            <h1 class="gradient-text" style="margin:0; font-size: 2rem; font-weight: 800;">ASHBORN</h1>
+            <button onclick="logout()" class="btn-danger">Logout</button>
+        </div>
+    </nav>
+
+    <main class="layer" style="max-width: 1000px; margin: 40px auto; padding: 0 20px;">
+        <section id="adminSection">
+            <div class="card">
+                <h2 style="color: var(--accent); margin-top:0;">Secure Upload Console</h2>
+                <form id="uploadForm" style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <input type="text" id="eventName" placeholder="Competition Designation" required>
+                    <input type="date" id="eventDate" required>
+                    <input type="text" id="eventPlace" placeholder="Region/City" required>
+                    <input type="text" id="eventCollege" placeholder="Institution Name" required>
+                    <input type="text" id="certUrl" placeholder="Direct Asset URL (PDF/Drive)" required style="grid-column: span 2;">
+                    <button type="submit" class="btn-primary" style="grid-column: span 2; margin-top: 10px;">EXECUTE DATA POST</button>
+                </form>
+            </div>
+
+            <div class="card" style="margin-top: 30px;">
+                <h2 class="gradient-text" style="margin-top:0;">Broadcast Announcement / Project</h2>
+                <form id="announcementForm" style="display: grid; gap: 15px;">
+                    <input type="text" id="annTitle" placeholder="Project / Competition Title" required>
+                    <textarea id="annDesc" placeholder="Detailed Description..." rows="3" style="background: rgba(0,0,0,0.5); border: 1px solid var(--glass-border); color: #fff; padding: 12px 18px; border-radius: 8px; font-family: 'Outfit', sans-serif; resize: vertical;" required></textarea>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                        <input type="date" id="annDate" required>
+                        <input type="url" id="annLink" placeholder="External Link (Optional)">
+                    </div>
+                    <button type="submit" class="btn-primary" style="margin-top: 10px;">BROADCAST PROJECT</button>
+                </form>
+            </div>
+        </section>
+
+        <section id="announcementsSection" style="margin: 60px 0;">
+            <h2 class="gradient-text" style="text-align: center; margin-bottom: 10px; display: block; font-size: 2rem;">ONGOING PROJECTS & COMPETITIONS</h2>
+            <p style="text-align: center; color: var(--text-muted); margin-bottom: 40px; font-size: 1.1rem;">Active broadcasts and available opportunities.</p>
+            <div id="annContainer" class="announcements-grid">
+                <!-- Announcements populated here -->
+            </div>
+        </section>
+
+        <section id="recordsSection">
+            <div class="records-card">
+                <h2 style="color: var(--accent); margin-bottom: 25px;">Verified Academic Archive</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Designation</th>
+                            <th class="date-col">Timestamp</th>
+                            <th>Region</th>
+                            <th>Institution</th>
+                            <th>Assets</th>
+                        </tr>
+                    </thead>
+                    <tbody id="certBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="roadmap-box">
+            <h2 class="gradient-text" style="text-align: center; margin-bottom: 40px; display: block; font-size: 2rem;">COMPETITION ROADMAP</h2>
+            <div id="timelineContainer"></div>
+        </section>
+    </main>
+
+    <script type="module" src="app.js"></script>
+    <script src="auth.js"></script>
+</body>
+</html>

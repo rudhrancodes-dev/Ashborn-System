@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Interactive 3D Background (Three.js)</title>
+  <style>
+    html,body{height:100%;margin:0}
+    body{font-family:system-ui,Segoe UI,Roboto,Helvetica,Arial;overflow:hidden;background:#0b1220}
+    canvas{display:block}
+  </style>
+<style>html,body{background:#0a1026 !important;}</style></head>
+<body>
+  <!-- three.js from CDN -->
+  <script src="https://unpkg.com/three@0.152.2/build/three.min.js"></script>
+
+  <script>
+    const CONFIG = {
+      PARTICLE_COUNT: 12000,
+      DEPTH: 1200,
+      SPEED: 0.0008,
+      MOUSE_INFLUENCE: 0.08,
+      POINT_SIZE: 1.6
+    };
+
+    let scene, camera, renderer, points, geometry, material;
+    let pointer = {x:0,y:0,tx:0,ty:0};
+    let width = window.innerWidth, height = window.innerHeight;
+
+    init();
+    animate();
+
+    function init(){
+      scene = new THREE.Scene();
+
+      camera = new THREE.PerspectiveCamera(60, width/height, 1, 4000);
+      camera.position.z = 900;
+
+      renderer = new THREE.WebGLRenderer({antialias:true, alpha:true});
+      renderer.setPixelRatio(window.devicePixelRatio || 1);
+      renderer.setSize(width, height);
+      document.body.appendChild(renderer.domElement);
+
+      geometry = new THREE.BufferGeometry();
+
+      const positions = new Float32Array(CONFIG.PARTICLE_COUNT * 3);
+      const sizes = new Float32Array(CONFIG.PARTICLE_COUNT);
+
+      for(let i=0;i<CONFIG.PARTICLE_COUNT;i++){
+        const x = (Math.random() - 0.5) * width * 1.6;
+        const y = (Math.random() - 0.5) * height * 1.2;
+        const z = (Math.random() - 0.5) * CONFIG.DEPTH;
+        const i3 = i*3;
+        positions[i3] = x;
+        positions[i3+1] = y;
+        positions[i3+2] = z;
+        sizes[i] = CONFIG.POINT_SIZE * (0.6 + Math.random()*1.6);
+      }
+
+      geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      geometry.setAttribute('size', new THREE.BufferAttribute(sizes, 1));
+
+      const vertexShader = `
+        attribute float size;
+        void main(){
+          vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+          gl_PointSize = size * (300.0 / -mvPosition.z);
+          gl_Position = projectionMatrix * mvPosition;
+        }
+      `;
+
+      const fragmentShader = `
+        void main(){
+          float r = length(gl_PointCoord - vec2(0.5));
+          if(r > 0.5) discard;
+          float alpha = smoothstep(0.5, 0.45, r);
+          gl_FragColor = vec4(1.0, 1.0, 1.0, alpha);
+        }
+      `;
+
+      material = new THREE.ShaderMaterial({
+        vertexShader,
+        fragmentShader,
+        transparent: true,
+        depthTest: false,
+        blending: THREE.AdditiveBlending
+      });
+
+      points = new THREE.Points(geometry, material);
+      scene.add(points);
+
+      window.addEventListener('resize', onWindowResize);
+      window.addEventListener('pointermove', onPointerMove);
+      window.addEventListener('touchstart', e => onTouch(e.touches[0]));
+      window.addEventListener('touchmove', e => onTouch(e.touches[0]));
+    }
+
+    function onTouch(touch){
+      pointer.tx = (touch.clientX / width) * 2 - 1;
+      pointer.ty = -(touch.clientY / height) * 2 + 1;
+    }
+
+    function onPointerMove(e){
+      pointer.tx = (e.clientX / width) * 2 - 1;
+      pointer.ty = -(e.clientY / height) * 2 + 1;
+    }
+
+    function onWindowResize(){
+      width = window.innerWidth; height = window.innerHeight;
+      camera.aspect = width/height; camera.updateProjectionMatrix();
+      renderer.setSize(width, height);
+    }
+
+    function animate(){
+      requestAnimationFrame(animate);
+
+      pointer.x += (pointer.tx - pointer.x) * 0.06;
+      pointer.y += (pointer.ty - pointer.y) * 0.06;
+
+      const t = performance.now() * CONFIG.SPEED;
+      points.rotation.y = t * 0.3;
+      points.rotation.x = t * 0.12;
+
+      camera.position.x += (pointer.x * 400 - camera.position.x) * CONFIG.MOUSE_INFLUENCE;
+      camera.position.y += (pointer.y * 200 - camera.position.y) * CONFIG.MOUSE_INFLUENCE;
+      camera.lookAt(scene.position);
+
+      renderer.render(scene, camera);
+    }
+  </script>
+</body>
+</html>

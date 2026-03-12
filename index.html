@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ashborn | Academic Portal</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="layout">
+    <iframe id="bg3d" class="bg3d" src="wwww.html" title="Interactive 3D background" aria-hidden="true"></iframe>
+    
+    <div class="container layer" style="display: flex; height: 100vh; align-items: center; justify-content: center;">
+        <div class="login-container">
+            <form id="loginForm" class="card" style="width: 100%; max-width: 400px; padding: 40px;">
+                <h2 class="gradient-text" style="text-align: center; display: block; font-size: 2rem; margin-bottom: 5px;">Ashborn Portal</h2>
+                <p style="color: var(--text-muted); text-align: center; font-size: 0.95rem; margin-top: 0; margin-bottom: 30px;">Secure Academic Record Management</p>
+                
+                <div style="display: flex; flex-direction: column; gap: 20px;">
+                    <input type="text" id="username" placeholder="Username" required>
+                    <input type="password" id="password" placeholder="Password" required>
+                    <button type="submit" class="btn-primary" style="margin-top: 10px; width: 100%;">Initialize Session</button>
+                </div>
+                <p id="error" class="hidden" style="color: var(--danger); margin-top: 20px; text-align: center; font-weight: bold; font-size: 0.85rem; text-transform: uppercase;">access denied</p>
+            </form>
+        </div>
+    </div>
+    <script src="auth.js"></script>
+</body>
+</html>
